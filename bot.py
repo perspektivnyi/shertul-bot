@@ -1,4 +1,5 @@
 import os, csv, logging
+from aiohttp import web
 from datetime import datetime
 from aiogram import Bot, Dispatcher, F, Router
 from aiogram.client.default import DefaultBotProperties
@@ -150,9 +151,21 @@ async def other(m: Message):
         except: pass
     await m.answer(f"Передал менеджеру. Срочно — звоните: <b>{PHONE}</b>", reply_markup=menu())
 
+async def handle(request):
+    return web.Response(text="Бот ШерТул работает ✅")
+
 async def main():
     init_csv()
     logging.info("Бот ШерТул запущен на Render!")
+    # Запускаем мини-HTTP сервер для Render
+    app = web.Application()
+    app.router.add_get('/', handle)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    port = int(os.environ.get('PORT', 8080))
+    site = web.TCPSite(runner, '0.0.0.0', port)
+    await site.start()
+    logging.info(f"HTTP сервер запущен на порту {port}")
     await dp.start_polling(bot)
 
 if __name__ == "__main__":
